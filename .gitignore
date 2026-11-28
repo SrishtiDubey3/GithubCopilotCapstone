@@ -1,0 +1,24 @@
+# Agentic SDLC framework: transient run data (design §9.4, Batch 1B allowlist)
+# Everything under .sdlc/runs is ignored by default. Only the eight deliverable
+# filenames inside date-prefixed run directories (run ID format YYYYMMDD-slug)
+# are re-included. Git trackability is not approval: commit-approved.ps1 enforces approval.
+.sdlc/runs/**
+!.sdlc/runs/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-*/
+!.sdlc/runs/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-*/requirements.md
+!.sdlc/runs/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-*/architecture.md
+!.sdlc/runs/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-*/design-review.md
+!.sdlc/runs/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-*/impl-plan.md
+!.sdlc/runs/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-*/implementation-log.md
+!.sdlc/runs/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-*/code-review.md
+!.sdlc/runs/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-*/verification-report.md
+!.sdlc/runs/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-*/pr-description.md
+.sdlc/local-only/
+
+# Machine-specific MCP server configuration (may reference local credentials)
+.mcp.json
+
+# Temporary files and raw logs (never commit)
+*.tmp
+*.bak
+*.log
+.sdlc/**/raw/

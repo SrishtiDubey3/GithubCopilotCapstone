@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdlc/approvals.schema.json",
+  "title": "SDLC Approval Records",
+  "description": "Human approval ledger at .sdlc/runs/<run_id>/approvals.json. Only the approval recorder script (scripts/sdlc/approve.ps1, Batch 1B) may write this file. Agents must never create or modify it. Each entry is chained to the previous entry through previous_entry_sha256. entry_sha256 is the SHA-256 of the entry's canonical JSON with the entry_sha256 field removed.",
+  "type": "object",
+  "required": ["run_id", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9]{8}-[a-z0-9]+(-[a-z0-9]+){0,5}$"
+    },
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": [
+        "checkpoint", "artifact", "version", "content_sha256", "dependency_hashes",
+        "decision", "decided_at", "operator", "previous_entry_sha256", "entry_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "checkpoint": {
+          "type": "string",
+          "enum": ["G1", "G1-C", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10", "G11"]
+        },
+        "artifact": {
+          "type": "string",
+          "enum": ["requirements", "architecture", "design-review", "impl-plan", "implementation-log", "code-review", "verification-report", "pr-description"]
+        },
+        "version": { "type": "integer", "minimum": 1 },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Hash of the artifact body as defined by the canonical hash rule in artifact-metadata.schema.json."
+        },
+        "dependency_hashes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["artifact", "version", "content_sha256"],
+            "additionalProperties": false,
+            "properties": {
+              "artifact": { "type": "string" },
+              "version": { "type": "integer", "minimum": 1 },
+              "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+            }
+          }
+        },
+        "decision": {
+          "type": "string",
+          "enum": ["APPROVED", "REJECTED", "INVALIDATED"]
+        },
+        "decided_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "UTC timestamp, for example 2026-11-26T10:15:00Z."
+        },
+        "operator": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Local operator identifier. Use a role label or a local name. Do not store account identifiers or credentials."
+        },
+        "comment": { "type": "string", "maxLength": 500 },
+        "task_id": {
+          "type": "string",
+          "pattern": "^TASK-[0-9]{3}$",
+          "description": "Required for G4 only. Identifies the implementation task being approved."
+        },
+        "task_section_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Required for G4 only. Hash of the task section in implementation-log.md at approval time."
+        },
+        "snapshot_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Required for G4 only. Code snapshot ID at approval time."
+        },
+        "test_section_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Required for G6 only. Hash of the generated-test rows (test ID, coverage, diff reference) in verification-report.md section 6 at approval time."
+        },
+        "file_manifest": {
+          "type": "array",
+          "description": "Required for G4 only. Files whose state this task owns: relative path plus sha256, DELETED, or BASE.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "state"],
+            "properties": {
+              "path": { "type": "string", "minLength": 1 },
+              "state": { "type": "string", "pattern": "^([0-9a-f]{64}|DELETED|BASE)$" }
+            }
+          }
+        },
+        "previous_entry_sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Null for the first entry."
+        },
+        "entry_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}
