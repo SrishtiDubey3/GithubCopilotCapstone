@@ -1,0 +1,12 @@
+{
+  "_note": "Synthetic run IDs that must be refused. Pattern and length come from .sdlc/config.json (runs.runIdPattern, runIdMaxLength).",
+  "invalid": [
+    "../escape",
+    "20260101-bad/../../x",
+    "2026010-short",
+    "20260101-UPPER",
+    "20260101-has space",
+    "C:drive-style",
+    "20260101-a-b-c-d-e-f-g"
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdlc/run-state.schema.json",
+  "title": "SDLC Run State",
+  "description": "State of one framework run, stored at .sdlc/runs/<run_id>/run-state.json. Agents may write this file. Agents must never write approvals.json. Hashes exclude the content_sha256 front-matter field (see artifact-metadata.schema.json), so no hash refers to itself.",
+  "type": "object",
+  "required": ["run_id", "base_sha", "current_stage", "run_status", "caps", "artifacts", "commit", "snapshot"],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9]{8}-[a-z0-9]+(-[a-z0-9]+){0,5}$",
+      "maxLength": 48
+    },
+    "base_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "Full commit SHA the run started from."
+    },
+    "current_stage": {
+      "type": "string",
+      "enum": ["requirements", "architecture", "design-review", "impl-plan", "implementation", "code-review", "verification", "pr", "complete"]
+    },
+    "run_status": {
+      "type": "string",
+      "enum": ["IN_PROGRESS", "AWAITING_APPROVAL", "BLOCKED", "FAILED", "COMPLETED", "ABANDONED"]
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "caps": {
+      "type": "object",
+      "required": ["design_revisions", "code_review_rounds"],
+      "additionalProperties": false,
+      "properties": {
+        "design_revisions": { "type": "integer", "minimum": 0, "maximum": 2, "default": 2 },
+        "code_review_rounds": { "type": "integer", "minimum": 0, "maximum": 3, "default": 3 },
+        "design_revisions_used": { "type": "integer", "minimum": 0 },
+        "code_review_rounds_used": { "type": "integer", "minimum": 0 },
+        "verification_remediation_cycles": { "type": "integer", "minimum": 0, "maximum": 2, "default": 2 },
+        "verification_remediation_cycles_used": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "verification_remediation_keys": {
+          "type": "array",
+          "description": "One entry per distinct recorded verification FAIL, formatted as '<report sha256>:<snapshot_id>'.",
+          "items": { "type": "string", "pattern": "^[0-9a-f]{64}:[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "description": "Keyed by artifact name from .sdlc/config.json.",
+      "propertyNames": {
+        "enum": ["requirements", "architecture", "design-review", "impl-plan", "implementation-log", "code-review", "verification-report", "pr-description"]
+      },
+      "additionalProperties": { "$ref": "#/$defs/artifactState" }
+    },
+    "blocked": {
+      "description": "Present when run_status is BLOCKED or FAILED.",
+      "type": "object",
+      "required": ["reason", "stage", "recorded_at"],
+      "additionalProperties": false,
+      "properties": {
+        "reason": { "type": "string", "minLength": 1 },
+        "stage": { "$ref": "#/properties/current_stage" },
+        "error_code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "recorded_at": { "type": "string", "format": "date-time" },
+        "retry_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "commit": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "type": "string", "enum": ["NOT_COMMITTED", "COMMITTED"] },
+        "sha": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "required": ["snapshot_id", "computed_at"],
+      "additionalProperties": false,
+      "properties": {
+        "snapshot_id": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of the SDLC-SNAPSHOT-V1 manifest. Null until computed."
+        },
+        "computed_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "trace": {
+      "type": "array",
+      "description": "Append-only trace of stage events for this run.",
+      "items": {
+        "type": "object",
+        "required": ["at", "event", "stage"],
+        "additionalProperties": false,
+        "properties": {
+          "at": { "type": "string", "format": "date-time" },
+          "event": { "type": "string", "minLength": 1 },
+          "stage": { "$ref": "#/properties/current_stage" },
+          "artifact": { "type": "string" },
+          "version": { "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "artifactState": {
+      "type": "object",
+      "required": ["version", "content_sha256", "approval_status"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "integer", "minimum": 1 },
+        "content_sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Null until the artifact is first generated."
+        },
+        "approval_status": {
+          "type": "string",
+          "enum": ["DRAFT", "PENDING_APPROVAL", "REVISION_REQUESTED", "APPROVED", "STALE", "SUPERSEDED"]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["artifact", "version", "content_sha256"],
+            "additionalProperties": false,
+            "properties": {
+              "artifact": { "type": "string" },
+              "version": { "type": "integer", "minimum": 1 },
+              "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+            }
+          }
+        },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "verdict": { "type": "string", "enum": ["NOT_RUN", "PASS", "FAIL", "APPROVE", "CHANGES_REQUESTED"] },
+            "rounds_used": { "type": "integer", "minimum": 0 },
+            "bound_sha256": {
+              "type": ["string", "null"],
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Architecture content hash the verdict covers. Set by record-review.ps1."
+            },
+            "review_sha256": {
+              "type": ["string", "null"],
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Design-review content hash the verdict was recorded from. Set by record-review.ps1."
+            },
+            "snapshot_id": {
+              "type": ["string", "null"],
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Code snapshot ID the code-review verdict covers. Set by record-code-review.ps1 only."
+            }
+          }
+        },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "result": { "type": "string", "enum": ["NOT_RUN", "PASS", "FAIL", "NOT_VERIFIED"] },
+            "bound_sha256": {
+              "type": ["string", "null"],
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Verification-report content hash the result covers. Set by record-verification.ps1 only."
+            },
+            "snapshot_id": {
+              "type": ["string", "null"],
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "Code snapshot ID the verification result covers. Set by record-verification.ps1 only."
+            }
+          }
+        },
+        "stale_root": { "type": ["string", "null"] },
+        "stale_reason": { "type": ["string", "null"] }
+      }
+    }
+  }
+}
