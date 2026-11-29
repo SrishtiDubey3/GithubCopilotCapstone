@@ -12,6 +12,7 @@
 !.sdlc/runs/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-*/code-review.md
 !.sdlc/runs/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-*/verification-report.md
 !.sdlc/runs/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-*/pr-description.md
+!.sdlc/runs/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-*/traceability.md
 .sdlc/local-only/
 
 # Machine-specific MCP server configuration (may reference local credentials)
@@ -22,3 +23,8 @@
 *.bak
 *.log
 .sdlc/**/raw/
+
+# DocSync runtime output and local configuration (credentials never go here)
+output/
+docsync.config.json
+.tmp-*.ps1

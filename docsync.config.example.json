@@ -1,0 +1,20 @@
+{
+  "github": {
+    "owner": "SrishtiDubey3",
+    "repo": "GithubCopilotCapstone"
+  },
+  "jira": {
+    "baseUrl": "https://your-site.atlassian.net",
+    "issueKey": "KAN-4"
+  },
+  "confluence": {
+    "baseUrl": "https://your-site.atlassian.net",
+    "pageId": "655361"
+  },
+  "output": {
+    "path": "output/project-documentation.md"
+  },
+  "http": {
+    "timeoutSeconds": 30
+  }
+}
