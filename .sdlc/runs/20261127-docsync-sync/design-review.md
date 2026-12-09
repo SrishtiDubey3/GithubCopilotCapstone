@@ -129,6 +129,18 @@ Severity counts (v8): HIGH 6 (all BLOCKING: DR-071 to DR-076). MEDIUM 6 (DR-077,
 Note: DR-075 is classed BLOCKING. A human who reads AC-008 as covering only the token string may reclassify it, but that reading must be recorded through requirements and is not decided here.
 Note: section 2 and section 4 both use DR-071 to DR-091. The v7 items DR-058, DR-061 and DR-062 are dispositioned in the v7 disposition paragraph above.
 
+## 7. Human Decision Record
+
+- Verdict: FAIL (unchanged). This record does not change the verdict to PASS.
+- Design exception decision: PENDING. The human has not approved the design with documented risks. Human options 2 to 4 (design section 5.3) are not selected.
+- Capstone requirement: the brief requires design-review.md to document review findings and agreed design decisions. It does not require a PASS verdict. Findings are documented in sections 2 to 6.
+- Process note: implementation proceeded under the lightweight exception while this review was FAIL.
+- Known risks, accepted by no one yet:
+  - DR-071 to DR-074 (documentation contradictions in 6.6, 6.7, 6.8, DD-6, DD-10): the implementation was not re-checked against these rules in this record.
+  - DR-075 (AC-008 redaction for the Atlassian user and Basic base64 forms): listed by the review as untested.
+  - DR-076 (AC-012 placeholder and AC-013 defaults): listed by the review as lacking test points.
+- No design change was made in this record. A fix needs a human-approved revision option.
+
 
 ## 5. Checks Performed
 
