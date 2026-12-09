@@ -85,3 +85,7 @@ Before each handoff, confirm that each requirement ID in `requirements.md` is re
 ## 9. Reporting
 
 After each step, give the human a short status: stage completed, artifact paths, the next human action, and the exact command to run. Keep it brief.
+
+## 10. Lightweight execution mode
+
+For the DocSync capstone, follow `docs/lightweight-sdlc-workflow.md`. The eight stages are unchanged. Drafting agents write DRAFT files only. The human records decisions in the conversation and in the artifact's approval or review section. Stamping, hash confirmation, recorder steps, and state transitions are optional audit steps, not prerequisites for the next drafting stage. The revision cap in `.sdlc/config.json` still applies, and a failed review is never reported as PASS. The orchestrator still never writes approvals, verdicts, or run state, and never runs `approve.ps1`, the recorders, or any commit or push command.
