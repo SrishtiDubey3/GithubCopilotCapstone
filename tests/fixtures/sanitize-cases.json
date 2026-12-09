@@ -1,0 +1,23 @@
+{
+  "_note": "All values are synthetic. Secret-shaped samples are assembled from fragments at test time so no token-shaped literal is stored in the repository.",
+  "detect": [
+    { "rule": "bearer-token", "parts": ["Bearer ", "FAKEFIXTUREONLY0000AAAA"] },
+    { "rule": "authorization-header", "parts": ["Author", "ization: synthetic-placeholder"] },
+    { "rule": "github-token", "parts": ["gh", "p_", "FAKEFIXTUREONLY0000000000000000AAAA"] },
+    { "rule": "github-fine-grained-token", "parts": ["github", "_pat_", "FAKEFIXTUREONLY0000000000"] },
+    { "rule": "secret-key-prefix", "parts": ["s", "k-", "FAKEFIXTUREONLY0000000000"] },
+    { "rule": "aws-access-key-id", "parts": ["AK", "IA", "FAKEFIXTUREONLYX"] },
+    { "rule": "slack-token", "parts": ["xo", "xb-", "FAKE-FIXTURE-ONLY"] },
+    { "rule": "private-key-block", "parts": ["-----BEGIN ", "SYNTHETIC ", "PRIVATE KEY-----"] },
+    { "rule": "credentials-in-url", "parts": ["https://", "synthetic-user", ":", "synthetic-pass", "@example.invalid/path"] },
+    { "rule": "credential-assignment", "parts": ["pass", "word = ", "synthetic-value"] },
+    { "rule": "email-address", "parts": ["person", "@", "example.invalid"] },
+    { "rule": "uuid-identifier", "parts": ["00000000-0000-4000-8000-", "000000000001"] }
+  ],
+  "benign": [
+    "Synthetic requirement: the system shall log a timestamp for each request.",
+    "Run status is AWAITING_APPROVAL and the artifact version is 1.",
+    "The token budget for the synthetic test is 120 lines.",
+    "Diagnostic: stage implementation exited with code 2 after 3 retries."
+  ]
+}

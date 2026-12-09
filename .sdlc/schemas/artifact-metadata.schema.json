@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sdlc/artifact-metadata.schema.json",
+  "title": "SDLC Artifact Front Matter",
+  "description": "YAML front matter of every run artifact (design §7.4), expressed as JSON for validation. Canonical hash rule: (1) remove content_sha256 from the front matter; (2) serialize the remaining front matter as canonical JSON with sorted keys; (3) normalize the body to LF with exactly one trailing LF; (4) hash the UTF-8 bytes of 'SDLC-ARTIFACT-V1' + LF + canonical JSON + LF + body with SHA-256 and store the lowercase hex digest in content_sha256. Because the stored value is excluded from its own input, no hash is circular.",
+  "type": "object",
+  "required": ["artifact", "run_id", "version", "depends_on", "generated_by", "content_sha256"],
+  "additionalProperties": false,
+  "properties": {
+    "artifact": {
+      "type": "string",
+      "enum": ["requirements", "architecture", "design-review", "impl-plan", "implementation-log", "code-review", "verification-report", "pr-description"]
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9]{8}-[a-z0-9]+(-[a-z0-9]+){0,5}$"
+    },
+    "version": { "type": "integer", "minimum": 1 },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["artifact", "version", "content_sha256"],
+        "additionalProperties": false,
+        "properties": {
+          "artifact": { "type": "string" },
+          "version": { "type": "integer", "minimum": 1 },
+          "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "generated_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Agent name that produced the artifact, for example requirements-agent."
+    },
+    "content_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Excluded from its own hash input. Written after the canonical hash is computed."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["DRAFT", "PENDING_APPROVAL", "REVISION_REQUESTED", "APPROVED", "STALE", "SUPERSEDED"]
+    }
+  }
+}

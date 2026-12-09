@@ -1,0 +1,19 @@
+{
+  "valid": [
+    "20260101-sample-run",
+    "20260101-a",
+    "20991231-synthetic-case-one-two-three-four"
+  ],
+  "invalid": [
+    "",
+    "sample-run",
+    "2026011-sample",
+    "20260101_sample",
+    "20260101-Sample",
+    "20260101-",
+    "20260101-sample-run-with-too-many-segments-a-b-c-d-e-f",
+    "../escape",
+    "20260101-sample/../x",
+    "20260101-sample run"
+  ]
+}

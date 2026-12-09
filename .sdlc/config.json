@@ -1,0 +1,118 @@
+{
+  "frameworkName": "Reusable Agentic SDLC Framework",
+  "frameworkVersion": "0.1.0",
+  "designDocument": "docs/agent-framework-design.md",
+  "designRevision": 2,
+  "target": "github-copilot",
+  "runs": {
+    "rootDirectory": ".sdlc/runs",
+    "runIdPattern": "^[0-9]{8}-[a-z0-9]+(-[a-z0-9]+){0,5}$",
+    "runIdMaxLength": 48,
+    "runFiles": {
+      "state": "run-state.json",
+      "approvals": "approvals.json",
+      "historyDirectory": "history",
+      "historyFilePattern": "<artifact>.v<N>.md",
+      "evidenceDirectory": "evidence",
+      "localOnlyDirectory": ".sdlc/local-only"
+    }
+  },
+  "artifacts": [
+    { "name": "requirements", "file": "requirements.md", "stage": "requirements", "dependsOn": [] },
+    { "name": "architecture", "file": "architecture.md", "stage": "architecture", "dependsOn": ["requirements"] },
+    { "name": "design-review", "file": "design-review.md", "stage": "design-review", "dependsOn": ["requirements", "architecture"] },
+    { "name": "impl-plan", "file": "impl-plan.md", "stage": "impl-plan", "dependsOn": ["requirements", "architecture", "design-review"] },
+    { "name": "implementation-log", "file": "implementation-log.md", "stage": "implementation", "dependsOn": ["impl-plan"] },
+    { "name": "code-review", "file": "code-review.md", "stage": "code-review", "dependsOn": ["impl-plan", "implementation-log"] },
+    { "name": "verification-report", "file": "verification-report.md", "stage": "verification", "dependsOn": ["requirements", "impl-plan", "code-review"] },
+    { "name": "pr-description", "file": "pr-description.md", "stage": "pr", "dependsOn": ["requirements", "verification-report", "code-review"] }
+  ],
+  "stages": [
+    { "order": 1, "id": "requirements", "agent": "requirements", "artifact": "requirements", "gates": ["G1", "G1-C"] },
+    { "order": 2, "id": "architecture", "agent": "architecture", "artifact": "architecture", "gates": ["G2"] },
+    { "order": 3, "id": "design-review", "agent": "design-review", "artifact": "design-review", "gates": [] },
+    { "order": 4, "id": "impl-plan", "agent": "implementation-planning", "artifact": "impl-plan", "gates": ["G3"] },
+    { "order": 5, "id": "implementation", "agent": "implementation", "artifact": "implementation-log", "gates": ["G4"] },
+    { "order": 6, "id": "code-review", "agent": "code-review", "artifact": "code-review", "gates": ["G5"] },
+    { "order": 7, "id": "verification", "agent": "verification", "artifact": "verification-report", "gates": ["G6", "G7"] },
+    { "order": 8, "id": "pr", "agent": "pull-request", "artifact": "pr-description", "gates": ["G8", "G9", "G10", "G11"] }
+  ],
+  "gates": {
+    "G1": "Approve requirements (version and content hash)",
+    "G1-C": "Approve local commit of the requirements file",
+    "G2": "Approve architecture after design review PASS",
+    "G3": "Approve implementation plan",
+    "G4": "Accept each task's implementation log",
+    "G5": "Resolve contested code review findings",
+    "G6": "Approve generated tests",
+    "G7": "Accept verification report",
+    "G8": "Approve PR text and changelog entry",
+    "G9": "Scripted commit of remaining deliverables",
+    "G10": "Push (human action only, not recorded by an agent)",
+    "G11": "PR creation (only after a validated mechanism; not defined in v1)"
+  },
+  "gateRecorder": {
+    "script": "scripts/sdlc/approve.ps1",
+    "agentsMayWriteApprovals": false,
+    "confirmationLength": 12,
+    "hashAlgorithm": "SHA-256"
+  },
+  "caps": {
+    "designRevisions": 2,
+    "codeReviewRounds": 3,
+    "verificationRemediationCycles": 2,
+    "flakyTestReruns": 1,
+    "agentRetries": 1
+  },
+  "snapshot": {
+    "manifestHeader": "SDLC-SNAPSHOT-V1",
+    "codeScope": {
+      "include": [],
+      "exclude": [
+        ".sdlc/**",
+        "docs/**",
+        "CHANGELOG.md",
+        ".github/**",
+        "scripts/sdlc/**",
+        "tests/framework/**",
+        "tests/fixtures/**",
+        ".mcp.json",
+        "README.md"
+      ]
+    }
+  },
+  "paths": {
+    "implementationAllowed": [],
+    "implementationProtected": [
+      ".mcp.json",
+      ".gitignore",
+      ".vscode/**",
+      "docs/agent-framework-design.md",
+      ".sdlc/config.json",
+      ".sdlc/schemas/**",
+      ".sdlc/templates/**",
+      ".github/agents/**",
+      ".sdlc/runs/**"
+    ]
+  },
+  "externalOperations": {
+    "readAllowed": ["atlassian: read tools", "github: read tools"],
+    "writeAllowed": [],
+    "writesDenied": ["Jira writes", "Confluence writes", "GitHub writes", "git push", "PR creation", "merge"],
+    "toolAllowlistIsSecurityBoundary": false,
+    "automaticToolApproval": false,
+    "manualPermissionsRequired": true
+  },
+  "assumptions": [
+    "A-01: Stage order follows the eight agents in design §6. Code review runs before verification because design §6.7 requires an APPROVE code review on the snapshot.",
+    "A-02: The design does not define the number of stale-propagation or retry attempts beyond the design-revision and code-review caps. agentRetries and flakyTestReruns are conservative defaults (1). flakyTestReruns matches design §6.7 (rerun once).",
+    "A-03: snapshot.codeScope.include is empty because the application stack is undecided (design §19 and §20). Implementation paths stay empty until the stack is approved.",
+    "A-04: snapshot.codeScope.exclude mirrors the framework-owned paths listed in design §7.5. Any change to that list is a design change.",
+    "A-05: The PR artifact is named pr-description (file pr-description.md), per design §0.4, §6.8, and §7.1. The earlier Phase 1 label pr-package is retired. Batch 1B resolved this in favor of pr-description.",
+    "A-06: The hash prefix length of 12 comes from design §8 (approve.ps1 procedure). The hash algorithm is SHA-256 per design §7.4.",
+    "A-07: Protected paths list is a conservative default for the Implementation agent. It is configuration, not a verified security boundary (design §10.5).",
+    "A-08: Gate identifiers and their meaning are taken from design §8. The G11 mechanism is not defined in v1.",
+    "A-09: Run-state fields not explicitly listed in design §7.8 (current stage, blocked-state detail, timestamps) are defined in the run-state schema as conservative additions.",
+    "A-10: The configuration contains no credentials, Cloud IDs, account identifiers, or user-story data. Source identifiers are supplied at runtime only."
+  ]
+}
