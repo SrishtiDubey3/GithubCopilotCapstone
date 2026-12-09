@@ -2,7 +2,7 @@
 
 DocSync synchronizes a GitHub repository (metadata and README), a Jira issue (summary, status and acceptance criteria) and a Confluence page into one deterministic Markdown document, `output\project-documentation.md`.
 
-Requires Windows PowerShell 5.1. No third-party modules are needed for the application. Pester 5.7.1 is needed only to run the tests.
+Requires Windows PowerShell 5.1. No third-party modules are needed for the application. Pester 5.x or 6.x is needed only to run the tests (the final verified run used 6.2.0).
 
 ## Setup
 
@@ -96,7 +96,7 @@ Run from the repository root. Set the process-scoped policy first if the effecti
 
 ```powershell
 Set-ExecutionPolicy -Scope Process RemoteSigned -Force
-powershell -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1 -Force; Invoke-Pester -Path .\tests\docsync -Output Detailed"
+powershell -NoProfile -Command "Import-Module Pester -MinimumVersion 5.0 -Force; Invoke-Pester -Path .\tests\docsync -Output Detailed"
 ```
 
 All tests use mocked transports and fixtures. They make no network calls and need no credentials.

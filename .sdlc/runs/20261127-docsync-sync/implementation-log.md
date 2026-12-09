@@ -18,7 +18,7 @@ Environment: Windows PowerShell 5.1.26100, Pester 5.7.1. Execution policy `Restr
 | Existing document and output | `DocSync.ExistingDocument.psm1`, `DocSync.Output.psm1`, `DocSync.Preflight.psm1` | Partial preservation; write only on change; timestamped retained backup for unrecognized documents; `.docsync-tmp` and `.docsync-replaced` used for atomic replace |
 | Summary | `DocSync.Summary.psm1` | Sanitized JSON summary with per-source status and category |
 | Orchestration and CLI | `DocSync.Sync.psm1`, `src/docsync/DocSync.ps1`, `modules/Import-DocSyncModules.ps1` | Exit codes 0, 1, 2, 3, 4; module loader |
-| Tests | `tests/docsync/Units.Tests.ps1`, `Sync.Tests.ps1`, `TestHelpers.ps1`, `fixtures/jira/*` | 49 tests (26 unit, 23 integration) |
+| Tests | `tests/docsync/Units.Tests.ps1`, `Sync.Tests.ps1`, `TestHelpers.ps1`, `fixtures/jira/*` | 51 tests (28 unit, 23 integration) |
 | Documentation | `src/docsync/README.md`, `docs/examples/project-documentation.example.md`, `.gitignore` | Setup, run, exit codes, output, backup behaviour, live-integration steps; sample from the mocked demo; traceability allowlist |
 
 ## Changes made in this final pass
@@ -40,7 +40,7 @@ Environment: Windows PowerShell 5.1.26100, Pester 5.7.1. Execution policy `Restr
 
 ## Evidence
 
-- Pester: 49 passed, 0 failed, 0 skipped (PS 5.1.26100, Pester 5.7.1). See [verification-report.md](./verification-report.md).
+- Pester: 51 passed, 0 failed, 0 skipped (PS 5.1.26100, Pester 6.2.0, final verified run). See [verification-report.md](./verification-report.md).
 - Mocked demo: 4 runs, exit codes 0, 0, 3, 4; repeat hash identical; all-source failure leaves document unchanged; zero credential matches.
 
 ### Live-run defect fix (owner-reported run)

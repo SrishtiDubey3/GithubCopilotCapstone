@@ -2,7 +2,7 @@
 
 Status: developer traceability under the **lightweight development exception**. This is not a strict SDLC G2 approval, not a design review PASS, and not a verification verdict. The design review for architecture v8 remains FAIL.
 
-Test evidence: 50 of 50 Pester tests passed on Windows PowerShell 5.1.26100 with Pester 6.2.0 after the encoding fix (see [verification-report.md](./verification-report.md)). Live evidence is owner-reported only (GitHub, Jira and Confluence OK; repeated run unchanged). The generated document contains AC-001 to AC-015 in the Jira acceptance-criteria section. The first independent code review requested changes with no blocking defects; the redaction over-match it found was corrected and re-reviewed with APPROVE (see [code-review.md](./code-review.md)).
+Test evidence: 51 of 51 Pester tests passed on Windows PowerShell 5.1.26100 with Pester 6.2.0 (see [verification-report.md](./verification-report.md)). Live evidence is owner-reported only (GitHub, Jira and Confluence OK; repeated run unchanged). The generated document contains AC-001 to AC-015 in the Jira acceptance-criteria section. The first independent code review requested changes with no blocking defects; the redaction over-match it found was corrected and re-reviewed with APPROVE (see [code-review.md](./code-review.md)).
 
 Legend: **Unit** = `tests/docsync/Units.Tests.ps1`, **Integration** = `tests/docsync/Sync.Tests.ps1` (runs the orchestrator with mocked transports).
 
@@ -25,7 +25,7 @@ Legend: **Unit** = `tests/docsync/Units.Tests.ps1`, **Integration** = `tests/doc
 |---|---|---|---|
 | NFR-001 | Credentials from environment, never logged or committed | `DocSync.Credentials.psm1`, `DocSync.Sanitize.psm1`, `.gitignore` | Unit: "redacts the user, token, raw pair, encoded pair and Authorization values"; Integration: "does not surface a credential echoed in a failing response body (redaction)", "never writes credential values into the document, summary or notices" |
 | NFR-002 | Separate integration, rendering and sync logic | All `src/docsync/modules/*.psm1` | Structural; each module is loaded independently by `TestHelpers.ps1` and exercised by the Unit and Integration suites |
-| NFR-003 | Deterministic tests with mocked APIs | `tests/docsync/TestHelpers.ps1` (`New-DocSyncFakeTransport`) | All 49 tests use injected transports; no network calls |
+| NFR-003 | Deterministic tests with mocked APIs | `tests/docsync/TestHelpers.ps1` (`New-DocSyncFakeTransport`) | All 51 tests use injected transports; no network calls |
 | NFR-004 | Identical content on repeated sync | `DocSync.Output.psm1` | Integration: "does not rewrite unchanged content on a repeated run"; demo run 2 hash-identical |
 
 ## Acceptance criteria

@@ -12,7 +12,7 @@ The reviewer ran read-only, without subagents, and had no shell. It did not run 
 | 2 | MEDIUM (conditional) | `DocSync.ExistingDocument.psm1` splits on `` `n `` only. A CRLF file would fail the `# Project Documentation` check and be classed Invalid. | **Not reproduced in the live output.** `output\project-documentation.md` contains 0 CR and 454 LF bytes. The app writes LF only. The issue arises only if the file is converted to CRLF, for example by a Git `autocrlf` checkout of a tracked copy. The output is git-ignored. | Open, low practical risk. Proposed fix: strip a trailing `\r` before the header checks, plus a CRLF classification test. Awaiting authorization. |
 | 3 | LOW | The unhandled-exception fallback summary in `DocSync.ps1` (about line 20) emits `"sources":{}`. The normal path always emits `github`, `jira` and `confluence`. | Confirmed by reading. Not executed. | Open. Proposed fix: emit three `NOT_ATTEMPTED` entries in the fallback. |
 | 4 | LOW | If post-replace SHA-256 verification fails in `Write-DocSyncDocument`, the original sits in `.docsync-replaced` and the target holds unverified content. No data is lost. | Confirmed by reading. Not executed. | Open. Proposed fix: restore the original from the replaced path, then exit 1. |
-| 5 | LOW | Test coverage gaps: reparse-point refusal, timeout bounds, exit 2 on tmp or replaced collisions, corrupt backup, strict UTF-8 failure, separate GitHub and Confluence 401 paths, and redaction over-match. | Suite has 49 tests after the redaction correction. These gaps are not covered by the current suite. | Open. Add the highest-priority cases (collision exit 2, CRLF, redaction pass-through) if authorized. |
+| 5 | LOW | Test coverage gaps: reparse-point refusal, timeout bounds, exit 2 on tmp or replaced collisions, corrupt backup, strict UTF-8 failure, separate GitHub and Confluence 401 paths, and redaction over-match. | Suite has 51 tests in the final verified run. These gaps are not covered by the current suite. | Open. Add the highest-priority cases (collision exit 2, CRLF, redaction pass-through) if authorized. |
 
 Reviewer's stated rationale for CHANGES_REQUESTED: finding 1 is a verified correctness defect that alters document content on every run. Finding 2 needs confirmation and a test before it can be ruled out.
 
@@ -41,8 +41,9 @@ Scope: `src/docsync/`, `tests/docsync/`, `docsync.config.example.json`, `docs/ex
 | Security: URL construction | Pass with limits | Jira keys and Confluence page IDs are validated before requests (refused if they contain path characters). Live endpoint prefixes remain unverified (OQ-002). |
 | Error handling | Pass | Failures map to sanitized categories (AUTH_FAILED, NOT_FOUND, TIMEOUT, API_ERROR, NETWORK_ERROR, AUTH_CREDENTIAL_MISSING). Exit codes 0, 1, 2, 3, 4. |
 | Data loss | Pass | Original document kept on all-source failure, backup failure, collision and write failure. Unrecognized documents keep a verified timestamped backup. |
-| Test coverage | 49 tests | Covers AC-001 to AC-015 and the HTTP status and timeout paths. Live behaviour is not covered (no network by design). |
-| Dependency safety | Pass | No third-party runtime modules. Pester 5.7.1 is test-only. |
+| Test coverage | 51 tests (final verified run) | Covers AC-001 to AC-015 and the HTTP status and timeout paths. Live behaviour is not covered (no network by design). |
+| Dependency safety | Pass | No third-party runtime modules. Pester (5.x or 6.x) is test-only; the final run used 6.2.0. |
+| DRY (duplication) | Pass with 2 LOW maintainability items | No divergent duplicated behaviour. Repeated failure-result and "Not Available" boilerplate is documented in the DRY review section and not refactored. |
 | Maintainability | Pass | Modules split by responsibility (config, credentials, HTTP, sources, text, document, output, summary, sync). |
 | Code clarity | Pass | Comments are limited to non-obvious points. |
 
@@ -50,6 +51,18 @@ Scope: `src/docsync/`, `tests/docsync/`, `docsync.config.example.json`, `docs/ex
 
 - `return ,(...)` nests arrays. Two defects came from this (V-1, V-2). Remaining call sites were checked: no `@(Get-DocSync...)` wrapper remains around functions that return `,(array)`.
 - PowerShell 5.1 `File.Replace` with a null backup path fails. The code uses a real `.docsync-replaced` path (V-4).
+
+## DRY review
+
+Scope: all modules under `src/docsync/modules/`, read directly by the developer. No code changed, so no tests were re-run for this review.
+
+| # | Severity | Finding | Evidence | Disposition |
+|---|---|---|---|---|
+| D-1 | LOW | Failure-result construction is repeated. The `New-DocSyncSourceResult -Ok $false` call pattern appears 17 times across the GitHub, Jira, Confluence and Sync modules. | `DocSync.Source.GitHub.psm1` lines 62 to 89; `DocSync.Source.Jira.psm1` lines 21 to 50; `DocSync.Source.Confluence.psm1` lines 21 to 30; `DocSync.Sync.psm1` lines 43 to 53 | Not changed. A failure helper would remove the repetition. It is optional and would need a test re-run. |
+| D-2 | LOW | The "Not Available" fallback is repeated: nine inline occurrences in the source adapters, plus one in `Format-DocSyncBody`. | GitHub lines 94, 95, 99; Jira lines 63, 64, 69, 77; Confluence lines 37, 39; `DocSync.Document.psm1` line 24 | Not changed. All occurrences produce the same placeholder, and tests cover it. Consolidation is optional. |
+| D-3 | INFO | The HTTP path is not duplicated. Status mapping, JSON parsing and category mapping exist only in `Invoke-DocSyncRequest`. The two result constructors (`New-DocSyncSourceResult`, `New-DocSyncResult`) have different shapes by design. | `DocSync.Http.psm1` lines 66 to 100 | No action. |
+
+Conclusion: no BLOCKING or HIGH duplication defect. The repetition is boilerplate with no divergent behaviour. Refactoring is optional and was not performed.
 
 ## Open items (non-blocking for development)
 
@@ -59,4 +72,4 @@ Scope: `src/docsync/`, `tests/docsync/`, `docsync.config.example.json`, `docs/ex
 
 ## Blocking findings
 
-The first independent reviewer found no BLOCKING defects. Finding 1 is corrected and was re-reviewed with APPROVE and no BLOCKING or HIGH defects. Findings 2 to 5 remain open and are recorded as known limitations; they need separate authorization before any change. Developer defects V-1 and V-2 were fixed earlier. The latest suite run is 49 of 49 (see [verification-report.md](./verification-report.md)).
+The first independent reviewer found no BLOCKING defects. Finding 1 is corrected and was re-reviewed with APPROVE and no BLOCKING or HIGH defects. Findings 2 to 5 remain open and are recorded as known limitations; they need separate authorization before any change. Developer defects V-1 and V-2 were fixed earlier. The latest suite run is 51 of 51 (see [verification-report.md](./verification-report.md), section 1). The DRY review is recorded above.
