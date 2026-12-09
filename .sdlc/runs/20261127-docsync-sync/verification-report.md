@@ -1,6 +1,6 @@
 # Verification Report — DocSync
 
-Status: **developer verification evidence under the lightweight development exception.** This is not a strict SDLC verification verdict, not a G2 approval, and not a design-review PASS. The architecture v8 design review remains FAIL. Live integration has **not** been verified.
+Status: **developer verification evidence under the lightweight development exception.** This is not a strict SDLC verification verdict, not a G2 approval, and not a design-review PASS. The architecture v8 design review remains FAIL. Live integration was run by the owner and returned `OK` for all three sources (owner-reported, see the live REST integration note below).
 
 ## 1. Automated test execution
 
@@ -81,14 +81,14 @@ The sample is synthetic. It uses mocked data and is not live data.
 
 ## 6. Not verified
 
-- **Live REST integration (owner-reported, not observed by the assistant):** GitHub, Jira and Confluence each returned `OK`. First execution: exit 0, `outputWritten` true. `output\project-documentation.md` was created. Second execution: exit 0, `outputWritten` false. The owner reports identical SHA-256 hashes before and after the second run. The hash values were not provided to the assistant. Credential variables were cleared by the owner. MCP read-only checks do not prove standalone REST authentication.
+- **Live REST integration (owner-reported, not observed by the assistant):** In the final owner run, GitHub, Jira and Confluence each returned `OK` with `exitCode` 0 and `outputWritten` false. Two consecutive runs gave the same SHA-256 hash, `41BAE85D84249584DBC3DBD08001C088CA9F16006CEDB0E9F17621CC2DE77CD4`, shown in the owner's terminal. An earlier run with a rejected GitHub token returned `AUTH_FAILED` and exit 3, and the preserved GitHub section was kept, as AC-012 requires. The owner regenerated the GitHub token and re-ran. Line 118 of the generated document shows `DocSync — Project`. Credential variables were cleared by the owner. MCP read-only checks do not prove standalone REST authentication.
 - **Generated document (assistant-verified on the owner's file):** 454 lines, LF line endings. Contains `# Project Documentation`, three `docsync:section-begin` and `docsync:section-end` markers (`github`, `jira`, `confluence`), and the Jira `### Acceptance criteria` list with AC-001 through AC-015 (15 bullets). The Jira description and the Confluence section also repeat the requirement text.
 - **Independent code review (first review):** verdict CHANGES_REQUESTED with no BLOCKING defects. Finding 1 (redaction over-match of prose such as "Basic usage") is corrected. Other findings remain open in [code-review.md](./code-review.md).
 - **Suite after the encoding fix and BOM fix:** 51 passed, 0 failed, 0 skipped on Windows PowerShell 5.1.26100 with Pester 6.2.0. The live output still shows the old mojibake until the owner re-runs a live sync.
 - **Suite after the redaction correction:** 49 passed, 0 failed, 0 skipped on Windows PowerShell 5.1.26100 with Pester 5.7.1.
 - **Focused independent review of the correction:** verdict APPROVE, with no BLOCKING or HIGH defects. A residual MEDIUM remains: prose words of 16 or more letters after `Basic` or `Bearer` are still rewritten. This is fail-safe over-redaction, not a leak, and is recorded as a known limitation. The reviewer did not run Pester.
 - **Credential-pattern scan of committable files (names and counts only):** the only `ghp_` match is the synthetic fixture in `tests/docsync/Units.Tests.ps1`. The example config and sample document contain no credential values and no `[REDACTED]` artifacts.
-- **Confluence endpoint prefix** `/wiki/api/v2` (OQ-002 / DR-044) and the GitHub Bearer header format (DR-059) are unverified live.
+- **Confluence endpoint prefix** `/wiki/api/v2` (OQ-002 / DR-044) and the GitHub Bearer header format (DR-059) are confirmed by the owner's live run (all three sources `OK`).
 - **PowerShell 5.1 transport error mapping** against live hosts is unverified.
 - **Dedicated Jira acceptance-criteria field name** (OQ-001) is unresolved. The configured field is supported when set; otherwise the heading rule applies.
 

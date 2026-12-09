@@ -60,6 +60,6 @@ Legend: **Unit** = `tests/docsync/Units.Tests.ps1`, **Integration** = `tests/doc
 
 ## Gaps and limits
 
-- Live REST authentication and endpoint paths (including the Confluence `/wiki/api/v2` prefix, OQ-002 / DR-044) are not verified against real services. See [verification-report.md](./verification-report.md).
+- Live REST authentication and endpoint paths (including the Confluence `/wiki/api/v2` prefix, OQ-002 / DR-044) were confirmed by the owner's live run (owner-reported). See [verification-report.md](./verification-report.md).
 - OQ-001 (dedicated Jira acceptance-criteria field name) is still open. The dedicated field is supported if configured; the heading rule is the default.
-- DR-059 (GitHub Bearer header format) is not verified live.
+- DR-059 (GitHub Bearer header format) was confirmed by the owner's live run (owner-reported).

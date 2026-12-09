@@ -1,6 +1,6 @@
 # Pull Request Description — DocSync
 
-> **Status: lightweight development exception.** This PR is prepared for review under the documented lightweight workflow. It is not a design review PASS, not G2 approval, and not completion of the strict SDLC run. Architecture v8 design review is FAIL and is preserved in history. Live integration against GitHub, Jira and Confluence has not been verified.
+> **Status: lightweight development exception.** This PR is prepared for review under the documented lightweight workflow. It is not a design review PASS, not G2 approval, and not completion of the strict SDLC run. Architecture v8 design review is FAIL and is preserved in history. Live integration against GitHub, Jira and Confluence was run by the owner and returned `OK` for all three sources (owner-reported; see verification-report.md).
 
 ## Project summary
 
@@ -45,8 +45,8 @@ Full matrix: [traceability.md](./traceability.md). It covers FR-001 to FR-008, N
 
 ## Known limitations
 
-- Live REST authentication and endpoints are unverified. MCP reads do not prove standalone REST authentication (OQ-001, OQ-002/DR-044, DR-059).
-- The Confluence REST path prefix is unverified.
+- Live REST authentication and endpoints were confirmed by the owner's run (owner-reported). MCP reads alone do not prove standalone REST authentication (OQ-001, OQ-002/DR-044, DR-059).
+- The Confluence REST path prefix was confirmed by the owner's live run (owner-reported). Standalone REST auth is also covered by that run, not by MCP reads.
 - Design review is FAIL (7 revisions against cap 2). No PASS is claimed.
 - `run-state.json` records architecture v5 while the document is v8. Not modified.
 - Independent code review (foreground `code-review` agent) returned **CHANGES_REQUESTED with no BLOCKING defects** on the first pass. Its MEDIUM redaction over-match of prose such as "Basic usage" is corrected. A focused independent re-review of that correction returned **APPROVE** with no BLOCKING or HIGH defects. Open items: a residual fail-safe MEDIUM (prose words of 16 or more letters after `Basic`/`Bearer` are still redacted), MEDIUM conditional CRLF classification (not reproduced in the LF output), and LOW items on the fallback summary schema, post-replace verification restore and test gaps. See [code-review.md](./code-review.md). These are not fixed and await authorization.
@@ -61,7 +61,7 @@ Full matrix: [traceability.md](./traceability.md). It covers FR-001 to FR-008, N
 - [ ] `output/`, `docsync.config.json`, `.sdlc/runs/**/approvals.json` and `run-state.json` are not staged.
 - [ ] `traceability.md` is tracked and contains no raw payloads.
 - [ ] Backup and original-document preservation behaviour matches the README.
-- [ ] Live integration is run by the owner with their own credentials before merge.
+- [x] Live integration was run by the owner with their own credentials (all three sources `OK`; repeated sync hash unchanged).
 - [ ] Modified `.github/agents/*.md` and `scripts/sdlc/sdlc-common.psm1` (from earlier lightweight-workflow phases) are reviewed separately.
 
 ## Changelog
