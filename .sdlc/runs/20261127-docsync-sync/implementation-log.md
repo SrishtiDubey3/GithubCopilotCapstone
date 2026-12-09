@@ -50,3 +50,12 @@ Environment: Windows PowerShell 5.1.26100, Pester 5.7.1. Execution policy `Restr
 - Regression: "creates a missing output directory and writes the document (exit 0)" in `tests/docsync/Sync.Tests.ps1`. It failed (exit 1) before the fix and passes after it.
 - Known limitation: the write-error path reports only the sanitized `INTERNAL_ERROR` category and does not name the underlying cause. This is intentional, to avoid leaking paths.
 - Traceability: see [traceability.md](./traceability.md).
+
+### Encoding fix (UTF-8 response bodies)
+- Symptom (owner-reported live output): the Confluence title rendered as `DocSync â Project` instead of `DocSync — Project`.
+- Root cause: Windows PowerShell 5.1 `Invoke-WebRequest` decodes `Content` as ISO-8859-1 when the response has no charset. `RawContentStream` holds only the body bytes, not the headers.
+- Fix: `ConvertTo-DocSyncResponseText` in `src/docsync/modules/DocSync.Http.psm1` decodes `RawContentStream` as UTF-8 and falls back to `Content` when the stream is unavailable.
+- Verification: a real local HTTP listener returning UTF-8 JSON without a charset gave `DocSync — Project` under Windows PowerShell 5.1 after the fix. The unit regression test "decodes UTF-8 response bodies even when Windows PowerShell mislabels the charset (em dash)" covers the helper. Suite: 51 passed, 0 failed, 0 skipped. A BOM-stripping fix was added after the independent review's LOW finding, with its own regression test "strips a leading UTF-8 byte order mark so the body still parses as JSON".
+- Not yet verified live: the committed `output/project-documentation.md` still holds the old mojibake until the owner runs one live sync.
+- Independent review: none yet for this change. Code-review.md is unchanged and does not claim approval for it.
+- Not changed: Confluence heading levels (`#`, `##`) in the body are kept as-is. Section boundaries are marker-based, so this is cosmetic and is recorded as a known limitation.

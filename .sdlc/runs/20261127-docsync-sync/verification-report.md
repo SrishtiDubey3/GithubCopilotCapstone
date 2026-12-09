@@ -9,7 +9,7 @@ Status: **developer verification evidence under the lightweight development exce
 | Runtime | Windows PowerShell 5.1.26100 |
 | Test framework | Pester 5.7.1 |
 | Command | `powershell -NoProfile -ExecutionPolicy RemoteSigned -Command "Import-Module Pester -RequiredVersion 5.7.1 -Force; Invoke-Pester -Path .\tests\docsync -Output Normal -PassThru"` |
-| Result | **49 passed, 0 failed, 0 skipped, 0 inconclusive, 0 not run** (26 unit, 23 integration) |
+| Result | **51 passed, 0 failed, 0 skipped, 0 inconclusive, 0 not run** (28 unit, 23 integration) |
 | Files | `tests/docsync/Units.Tests.ps1` (26 tests), `tests/docsync/Sync.Tests.ps1` (23 tests) |
 
 All external calls use injected mock transports (`New-DocSyncFakeTransport` in `tests/docsync/TestHelpers.ps1`). No network calls are made and no credentials are needed.
@@ -84,6 +84,7 @@ The sample is synthetic. It uses mocked data and is not live data.
 - **Live REST integration (owner-reported, not observed by the assistant):** GitHub, Jira and Confluence each returned `OK`. First execution: exit 0, `outputWritten` true. `output\project-documentation.md` was created. Second execution: exit 0, `outputWritten` false. The owner reports identical SHA-256 hashes before and after the second run. The hash values were not provided to the assistant. Credential variables were cleared by the owner. MCP read-only checks do not prove standalone REST authentication.
 - **Generated document (assistant-verified on the owner's file):** 454 lines, LF line endings. Contains `# Project Documentation`, three `docsync:section-begin` and `docsync:section-end` markers (`github`, `jira`, `confluence`), and the Jira `### Acceptance criteria` list with AC-001 through AC-015 (15 bullets). The Jira description and the Confluence section also repeat the requirement text.
 - **Independent code review (first review):** verdict CHANGES_REQUESTED with no BLOCKING defects. Finding 1 (redaction over-match of prose such as "Basic usage") is corrected. Other findings remain open in [code-review.md](./code-review.md).
+- **Suite after the encoding fix and BOM fix:** 51 passed, 0 failed, 0 skipped on Windows PowerShell 5.1.26100 with Pester 6.2.0. The live output still shows the old mojibake until the owner re-runs a live sync.
 - **Suite after the redaction correction:** 49 passed, 0 failed, 0 skipped on Windows PowerShell 5.1.26100 with Pester 5.7.1.
 - **Focused independent review of the correction:** verdict APPROVE, with no BLOCKING or HIGH defects. A residual MEDIUM remains: prose words of 16 or more letters after `Basic` or `Bearer` are still rewritten. This is fail-safe over-redaction, not a leak, and is recorded as a known limitation. The reviewer did not run Pester.
 - **Credential-pattern scan of committable files (names and counts only):** the only `ghp_` match is the synthetic fixture in `tests/docsync/Units.Tests.ps1`. The example config and sample document contain no credential values and no `[REDACTED]` artifacts.

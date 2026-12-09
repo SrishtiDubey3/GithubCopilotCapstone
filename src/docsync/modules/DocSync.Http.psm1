@@ -1,5 +1,19 @@
 Set-StrictMode -Version 2.0
 
+function ConvertTo-DocSyncResponseText {
+    <#
+      Windows PowerShell 5.1 decodes text responses without a charset as ISO-8859-1,
+      corrupting UTF-8 content. The API responses are UTF-8, so decode the raw body bytes.
+    #>
+    param([Parameter(Mandatory = $true)]$Response)
+
+    if ($Response.RawContentStream -is [System.IO.MemoryStream]) {
+        $text = (New-Object System.Text.UTF8Encoding($false)).GetString($Response.RawContentStream.ToArray())
+        return $text.TrimStart([char]0xFEFF)
+    }
+    return [string]$Response.Content
+}
+
 function Invoke-DocSyncTransport {
     <#
       Performs one HTTPS GET. Returns a [pscustomobject] with StatusCode,
@@ -21,7 +35,7 @@ function Invoke-DocSyncTransport {
             -MaximumRedirection 0 -TimeoutSec $TimeoutSeconds -ErrorAction Stop
         return [pscustomobject]@{
             StatusCode        = [int]$response.StatusCode
-            Content           = [string]$response.Content
+            Content           = ConvertTo-DocSyncResponseText -Response $response
             TransportCategory = $null
         }
     }

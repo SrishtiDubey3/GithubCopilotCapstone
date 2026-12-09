@@ -33,8 +33,8 @@ Not changed: approved requirements, `run-state.json`, `approvals.json`, `design-
 
 ## Automated test results
 
-- Command: `Invoke-Pester -Path .\tests\docsync` (Windows PowerShell 5.1.26100, Pester 5.7.1, `-ExecutionPolicy RemoteSigned`, process scope).
-- Result: **49 passed, 0 failed, 0 skipped** (26 unit, 23 integration).
+- Command: `Invoke-Pester -Path .\tests\docsync` (Windows PowerShell 5.1.26100, Pester 6.2.0 after `Import-Module Pester -MinimumVersion 5.0`, `-ExecutionPolicy RemoteSigned`, process scope).
+- Result: **51 passed, 0 failed, 0 skipped** (28 unit, 23 integration). The count includes the new encoding and BOM regression tests.
 - Mocked demo (4 runs): exit 0 written; exit 0 with identical hash; exit 3 partial with Jira preserved; exit 4 all-failed with document unchanged. Zero credential matches in the document or summary.
 
 Full evidence: [verification-report.md](./verification-report.md).
@@ -50,12 +50,13 @@ Full matrix: [traceability.md](./traceability.md). It covers FR-001 to FR-008, N
 - Design review is FAIL (7 revisions against cap 2). No PASS is claimed.
 - `run-state.json` records architecture v5 while the document is v8. Not modified.
 - Independent code review (foreground `code-review` agent) returned **CHANGES_REQUESTED with no BLOCKING defects** on the first pass. Its MEDIUM redaction over-match of prose such as "Basic usage" is corrected. A focused independent re-review of that correction returned **APPROVE** with no BLOCKING or HIGH defects. Open items: a residual fail-safe MEDIUM (prose words of 16 or more letters after `Basic`/`Bearer` are still redacted), MEDIUM conditional CRLF classification (not reproduced in the LF output), and LOW items on the fallback summary schema, post-replace verification restore and test gaps. See [code-review.md](./code-review.md). These are not fixed and await authorization.
+- The Confluence body keeps the source page's heading levels (`#`, `##`), so headings inside that section are not nested under the document structure. Section boundaries are marker-based, so parsing and preservation are unaffected.
 - Backups of unrecognized documents accumulate until the user removes them.
 
 ## Reviewer checklist
 
 - [ ] Lightweight workflow disclosure is accepted, and no PASS or G2 approval is inferred.
-- [ ] `Invoke-Pester -Path .\tests\docsync` passes locally (49 of 49).
+- [ ] `Invoke-Pester -Path .\tests\docsync` passes locally (50 of 50).
 - [ ] No credentials in the diff: `git diff --cached` and the example config are reviewed.
 - [ ] `output/`, `docsync.config.json`, `.sdlc/runs/**/approvals.json` and `run-state.json` are not staged.
 - [ ] `traceability.md` is tracked and contains no raw payloads.
@@ -67,7 +68,8 @@ Full matrix: [traceability.md](./traceability.md). It covers FR-001 to FR-008, N
 
 - **Unreleased — 0.1.0 (development):**
   - Added DocSync PowerShell 5.1 application: configuration, credentials, GitHub, Jira and Confluence retrieval, deterministic Markdown, partial sync, safe writes with backup, sanitized summary, CLI.
-  - Added 49 Pester tests with mocked API responses.
+  - Added 50 Pester tests with mocked API responses.
+  - Fixed: Confluence and GitHub response bodies are decoded as UTF-8 on Windows PowerShell 5.1, so em dashes and other non-ASCII text are no longer corrupted (`ConvertTo-DocSyncResponseText`).
   - Fixed: Bearer and Basic redaction no longer rewrites ordinary prose such as "Basic usage" (16-character minimum for regex-matched values; literal and `Authorization:` redaction unchanged).
   - Fixed: the output directory is now created when missing (live run exit 1 with all sources `OK`).
   - Added README, example configuration and sample output.

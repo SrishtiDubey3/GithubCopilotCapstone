@@ -146,6 +146,20 @@ Describe 'HTTP status and transport mapping (401, 403, 404, timeout)' {
         $null = Invoke-DocSyncRequest -Uri 'https://x/a' -TimeoutSeconds 7 -Transport { param($u, $h, $t) $seen['t'] = $t; [pscustomobject]@{ StatusCode = 200; Content = '{}'; TransportCategory = $null } }
         $seen['t'] | Should -Be 7
     }
+
+    It 'decodes UTF-8 response bodies even when Windows PowerShell mislabels the charset (em dash)' {
+        $body = [Text.Encoding]::UTF8.GetBytes('{"title":"DocSync ' + [char]0x2014 + ' Project"}')
+        $stream = New-Object System.IO.MemoryStream(, $body)
+        $response = [pscustomobject]@{ RawContentStream = $stream; Content = [Text.Encoding]::GetEncoding('iso-8859-1').GetString($body) }
+        ConvertTo-DocSyncResponseText -Response $response | Should -Be ('{"title":"DocSync ' + [char]0x2014 + ' Project"}')
+    }
+
+    It 'strips a leading UTF-8 byte order mark so the body still parses as JSON' {
+        $body = [byte[]](0xEF, 0xBB, 0xBF) + [Text.Encoding]::UTF8.GetBytes('{"ok":true}')
+        $stream = New-Object System.IO.MemoryStream(, $body)
+        $response = [pscustomobject]@{ RawContentStream = $stream; Content = $null }
+        (ConvertTo-DocSyncResponseText -Response $response | ConvertFrom-Json).ok | Should -BeTrue
+    }
 }
 
 Describe 'Configuration validation (REFUSED exit paths)' {

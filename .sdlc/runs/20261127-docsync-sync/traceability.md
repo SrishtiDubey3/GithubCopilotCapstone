@@ -2,7 +2,7 @@
 
 Status: developer traceability under the **lightweight development exception**. This is not a strict SDLC G2 approval, not a design review PASS, and not a verification verdict. The design review for architecture v8 remains FAIL.
 
-Test evidence: 49 of 49 Pester tests passed on Windows PowerShell 5.1.26100 with Pester 5.7.1 (see [verification-report.md](./verification-report.md)). Live evidence is owner-reported only (GitHub, Jira and Confluence OK; repeated run unchanged). The generated document contains AC-001 to AC-015 in the Jira acceptance-criteria section. The first independent code review requested changes with no blocking defects; the redaction over-match it found was corrected and re-reviewed with APPROVE (see [code-review.md](./code-review.md)).
+Test evidence: 50 of 50 Pester tests passed on Windows PowerShell 5.1.26100 with Pester 6.2.0 after the encoding fix (see [verification-report.md](./verification-report.md)). Live evidence is owner-reported only (GitHub, Jira and Confluence OK; repeated run unchanged). The generated document contains AC-001 to AC-015 in the Jira acceptance-criteria section. The first independent code review requested changes with no blocking defects; the redaction over-match it found was corrected and re-reviewed with APPROVE (see [code-review.md](./code-review.md)).
 
 Legend: **Unit** = `tests/docsync/Units.Tests.ps1`, **Integration** = `tests/docsync/Sync.Tests.ps1` (runs the orchestrator with mocked transports).
 

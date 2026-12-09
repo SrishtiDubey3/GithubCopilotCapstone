@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "powershell": "powershell -NoProfile -ExecutionPolicy RemoteSigned -File .github/hooks/scripts/guard-protected-state.ps1",
+        "bash": "pwsh -NoProfile -File .github/hooks/scripts/guard-protected-state.ps1",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

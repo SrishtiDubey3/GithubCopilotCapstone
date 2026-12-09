@@ -25,7 +25,7 @@ Revision 2 records the approved Phase 0 results and the revised implementation s
 | P0-05-C Negative scoped instruction test | DEFERRED | Not executed |
 | P0-04 Reusable prompt invocation | DEFERRED | Prompts are optional |
 | P0-06 Skill discovery (automatic, explicit) | DEFERRED | Skills are optional |
-| P0-07, P0-08 Hook events and denial | DEFERRED | No hook-based control is claimed |
+| P0-07, P0-08 Hook events and denial | PARTIAL | `.github/hooks/docsync-guard.json` adds a `preToolUse` guard. Script tested locally with sample payloads; live runtime denial not yet verified |
 | P0-09, P0-09b, P0-10 Document and Confluence ingestion | DEFERRED | `.docx` and Confluence are not claimed |
 | P0-11 Native tool confirmation | DEFERRED | Human gates remain process and instruction based until verified |
 
@@ -656,7 +656,7 @@ Each agent has only the tools in §6. Writes are limited to the validated run fo
 | Commit limited to approved, allowlisted requirements file | Technically enforced by `commit-approved.ps1` once tested | Phase 1 and Phase 2 |
 | Approval records written only by the recorder | Configuration and instruction; hash chain is an integrity aid | Phase 1 |
 | Native confirmation before recorder or Git commands | Unverified; deferred | P0-11 (deferred) |
-| Hooks deny direct edits to approval and state files | Unverified; deferred. No hook control is claimed | P0-07, P0-08 (deferred) |
+| Hooks deny direct edits to approval and state files | Implemented as a best-effort `preToolUse` guard; live denial unverified. Not a security boundary | `.github/hooks/docsync-guard.json`, `.github/hooks/scripts/guard-protected-state.ps1` |
 | Jira writes not permitted in v1 | Configuration only (write tools excluded from agent `tools`); not a verified security boundary | P0-03 NOT VERIFIED. Manual permissions and human approval are the operative controls |
 | GitHub MCP read-only | Configuration only (`X-MCP-Readonly` header in the existing MCP configuration); not a verified security boundary | P0-03 NOT VERIFIED for write denial |
 | Push, PR creation, merge require human action | Instruction-based; push is a human action | Not automated in v1 |
@@ -734,7 +734,7 @@ Dependencies are explicit in `depends_on`. The graph is checked for cycles. Depe
 | Custom agents (`*.agent.md`) | One per role (eight total); role, tools, essential rules, and contract summary | `.github/agents/` | Pointing to scripts and templates for procedures |
 | Reusable prompts (`*.prompt.md`) | Optional stage entry points. Deferred; P0-04 not verified | `.github/prompts/` | Calling agents rather than duplicating logic |
 | Agent skills (`SKILL.md`) | Optional. Deferred; P0-06 not verified. Procedures live in scripts | `.github/skills/<name>/SKILL.md` | Not required for any gate |
-| Hooks | Deferred. P0-07 and P0-08 not run. No hook-based control is claimed | `.github/hooks/` (only if verified) | Not used |
+| Hooks | One `preToolUse` guard denies write-capable calls targeting `run-state.json` or `approvals.json`. Fails closed on script error. Live denial not yet verified | `.github/hooks/docsync-guard.json` | Used |
 | MCP tools | Read access to Jira, Confluence, and GitHub | Existing `.mcp.json` (unchanged) | Allowlisted per agent |
 | Trusted scripts | Recorder, validator, sanitizer, snapshot, commit | `scripts/sdlc/*.ps1` | Logic lives only in scripts; agents call them |
 
