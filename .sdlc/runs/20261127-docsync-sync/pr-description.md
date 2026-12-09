@@ -2,7 +2,7 @@
 
 > **Status: lightweight development exception.** This PR is prepared for review under the documented lightweight workflow. It is not a design review PASS, not G2 approval, and not completion of the strict SDLC run. Architecture v8 design review is FAIL and is preserved in history. Live integration against GitHub, Jira and Confluence was run by the owner and returned `OK` for all three sources (owner-reported; see verification-report.md).
 
-## Project summary
+## Summary
 
 DocSync synchronizes information from a GitHub repository, a Jira issue (KAN-4) and a Confluence page into one deterministic `project-documentation.md`. It is written in Windows PowerShell 5.1 and uses REST APIs, JSON configuration and Markdown output. Credentials come only from environment variables.
 
@@ -20,7 +20,7 @@ DocSync synchronizes information from a GitHub repository, a Jira issue (KAN-4) 
 - Sanitized JSON summary with per-source outcome and category.
 - CLI entry point with exit codes 0, 1, 2, 3 and 4.
 
-## Changes introduced
+## Changes Made
 
 - `src/docsync/` — DocSync modules, CLI (`DocSync.ps1`), module loader and README.
 - `tests/docsync/` — Pester unit and integration tests, helpers and mocked Jira fixtures.
@@ -31,7 +31,7 @@ DocSync synchronizes information from a GitHub repository, a Jira issue (KAN-4) 
 
 Not changed: approved requirements, `run-state.json`, `approvals.json`, `design-review.md` and historical evidence.
 
-## Automated test results
+## Test Evidence
 
 - Command: `Invoke-Pester -Path .\tests\docsync` (Windows PowerShell 5.1.26100, Pester 6.2.0 after `Import-Module Pester -MinimumVersion 5.0`, `-ExecutionPolicy RemoteSigned`, process scope).
 - Result: **51 passed, 0 failed, 0 skipped** (28 unit, 23 integration). The count includes the new encoding and BOM regression tests.
