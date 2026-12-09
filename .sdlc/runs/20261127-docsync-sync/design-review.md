@@ -132,7 +132,8 @@ Note: section 2 and section 4 both use DR-071 to DR-091. The v7 items DR-058, DR
 ## 7. Human Decision Record
 
 - Verdict: FAIL (unchanged). This record does not change the verdict to PASS.
-- Design exception decision: PENDING. The human has not approved the design with documented risks. Human options 2 to 4 (design section 5.3) are not selected.
+- Design exception decision: ACCEPTED BY HUMAN (conversation approval) for the lightweight exception, covering nonessential framework and architecture limitations. The six HIGH findings (DR-071 to DR-076) remain OPEN in this review. Human options 2 to 4 (design section 5.3) are not selected. This acceptance does not change the verdict to PASS.
+- DR-075 check (read-only code inspection, final verified run): `DocSync.Sanitize.psm1` lines 14 to 24 add the Atlassian user value and the Basic `user:token` base64 pair to the secret list, and `Remove-DocSyncSecrets` replaces them with `[REDACTED]`. The code does not expose these forms. The remaining gap is that the design text and test points do not name them, so it is documentation and test-coverage only.
 - Capstone requirement: the brief requires design-review.md to document review findings and agreed design decisions. It does not require a PASS verdict. Findings are documented in sections 2 to 6.
 - Process note: implementation proceeded under the lightweight exception while this review was FAIL.
 - Known risks, accepted by no one yet:
