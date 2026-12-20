@@ -2,7 +2,7 @@
 name: architecture
 description: Turns an APPROVED requirements.md into a DRAFT architecture.md inside a validated SDLC run. Stops at the architecture checkpoint before Design Review and G2.
 target: github-copilot
-tools: ['read', 'edit']
+tools: ['read', 'search', 'edit']
 ---
 
 # Architecture Agent

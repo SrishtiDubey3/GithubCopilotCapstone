@@ -77,6 +77,13 @@ Describe 'STRUCTURAL: pull request agent artifact contract and evidence rules' {
         ($script:PrText -match 'write `NOT RECORDED`') | Should Be $true
     }
 
+    It 'requires the PR text to state the GitHub Copilot development method and agent flow' {
+        ($script:PrText -match 'Development method') | Should Be $true
+        ($script:PrText -match 'Never claim an agent that produced no artifact') | Should Be $true
+        ($script:PrTemplate -match '(?m)^### Development method\s*$') | Should Be $true
+        ($script:PrTemplate -match 'GitHub Copilot') | Should Be $true
+    }
+
     It 'takes Git evidence only from human-supplied files and never runs Git itself' {
         ($script:PrText -match 'Do not run Git yourself') | Should Be $true
     }

@@ -2,7 +2,7 @@
 name: implementation-planning
 description: Turns an APPROVED, PASS-reviewed architecture.md into a DRAFT impl-plan.md with TASK-### and TC-### IDs inside a validated SDLC run. Stops at the G3 checkpoint. Never implements tasks.
 target: github-copilot
-tools: ['read', 'edit']
+tools: ['read', 'search', 'edit']
 ---
 
 # Implementation Planning Agent

@@ -48,6 +48,7 @@ If any prerequisite fails, write nothing. Report the failed check ID and the hum
 ## 4. Drafting rules
 
 1. Summary and purpose: two to four sentences, based only on the approved requirements and the implementation log.
+1a. Development method: keep the `### Development method` subsection in section 2 of the template. State that the work was built with GitHub Copilot using the Agentic SDLC framework. List only the agents whose `generated_by` value appears in the run's artifacts. Never claim an agent that produced no artifact in this run.
 2. Changes: one row per DONE task, with summary and file paths taken from the implementation log or Git evidence. Never list changes that are not recorded.
 3. Traceability: map each ACTIVE AC to its TC IDs, task IDs, evidence reference, and observed result.
 4. Test evidence: distinguish executed PASS, FAIL, NOT RUN, and NOT VERIFIED results. Never present an unexecuted or static-only test as passed. Include unit, integration, and regression evidence only where it was recorded.
