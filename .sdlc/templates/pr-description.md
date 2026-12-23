@@ -33,6 +33,13 @@ If any condition is NO, this text is not produced.
 
 <two to four sentences>
 
+### Development method
+
+- Built with GitHub Copilot in VS Code using the Agentic SDLC framework (custom agents, `target: github-copilot`).
+- Stages followed: Requirements, Architecture, Design Review, Implementation Planning, Implementation, Code Review, Verification, Pull Request, with human approval gates G1 to G8.
+- Agents that produced artifacts in this run: <agent names from the `generated_by` front matter of the run's artifacts>.
+- Human decisions: approvals and review verdicts were recorded by the operator.
+
 ## 3. Changes Made
 
 | Task | Summary | Files |

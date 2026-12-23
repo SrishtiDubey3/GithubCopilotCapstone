@@ -18,12 +18,13 @@ Describe 'STRUCTURAL: implementation planning agent front matter and tools' {
         ($script:IpText -match '(?m)^target: github-copilot\s*$') | Should Be $true
     }
 
-    It 'allows only the verified tool aliases read and edit' {
+    It 'allows only the verified tool aliases read, search, and edit' {
         $m = [regex]::Match($script:IpText, '(?m)^tools:\s*\[(.*)\]\s*$')
         $m.Success | Should Be $true
         $tools = @($m.Groups[1].Value.Split(',') | ForEach-Object { $_.Trim().Trim("'").Trim('"') })
-        (@($tools).Count) | Should Be 2
+        (@($tools).Count) | Should Be 3
         (@($tools) -contains 'read') | Should Be $true
+        (@($tools) -contains 'search') | Should Be $true
         (@($tools) -contains 'edit') | Should Be $true
     }
 

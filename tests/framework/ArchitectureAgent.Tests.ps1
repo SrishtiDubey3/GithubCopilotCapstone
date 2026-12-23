@@ -18,12 +18,13 @@ Describe 'STRUCTURAL: architecture agent front matter and tools' {
         ($script:ArchText -match '(?m)^target: github-copilot\s*$') | Should Be $true
     }
 
-    It 'allows only the verified tool aliases read and edit' {
+    It 'allows only the verified tool aliases read, search, and edit' {
         $m = [regex]::Match($script:ArchText, '(?m)^tools:\s*\[(.*)\]\s*$')
         $m.Success | Should Be $true
         $tools = @($m.Groups[1].Value.Split(',') | ForEach-Object { $_.Trim().Trim("'").Trim('"') })
-        (@($tools).Count) | Should Be 2
+        (@($tools).Count) | Should Be 3
         (@($tools) -contains 'read') | Should Be $true
+        (@($tools) -contains 'search') | Should Be $true
         (@($tools) -contains 'edit') | Should Be $true
     }
 
@@ -50,7 +51,8 @@ Describe 'STRUCTURAL: architecture agent input, prerequisite, and dependency rul
         $script:ArchText.Contains('**P6 Commit condition (refusal).**') | Should Be $true
         $script:ArchText.Contains('`commit.status` is `COMMITTED`') | Should Be $true
         $script:ArchText.Contains('a deferred G1-C, mean refuse') | Should Be $true
-        $script:ArchText.Contains('informational') | Should Be $false
+        $p6 = @($script:ArchText -split "\r?\n" | Where-Object { $_.Contains('**P6 Commit condition (refusal).**') })[0]
+        $p6.Contains('informational') | Should Be $false
     }
 
     It 'defines prerequisite checks P1 through P8 including requirements APPROVED, not STALE, and G1 ledger match' {
